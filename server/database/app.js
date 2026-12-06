@@ -4,7 +4,7 @@ const fs = require('fs');
 const  cors = require('cors')
 const app = express()
 const port = 3030;
-
+const Dealer = require('./dealership');
 app.use(cors())
 app.use(require('body-parser').urlencoded({ extended: false }));
 
@@ -57,18 +57,40 @@ app.get('/fetchReviews/dealer/:id', async (req, res) => {
 });
 
 // Express route to fetch all dealerships
+// fetchDealers
 app.get('/fetchDealers', async (req, res) => {
-//Write your code here
+    try {
+        const dealers = await Dealer.find();
+        res.json({ status: 200, dealers: dealers });
+    } catch (error) {
+        res.status(500).json({ status: 500, error: error.message });
+    }
 });
 
-// Express route to fetch Dealers by a particular state
+// fetchDealers/:state
 app.get('/fetchDealers/:state', async (req, res) => {
-//Write your code here
+    try {
+        const state = req.params.state;
+        const dealers = await Dealer.find({ state: state });
+        res.json({ status: 200, dealers: dealers });
+    } catch (error) {
+        res.status(500).json({ status: 500, error: error.message });
+    }
 });
 
-// Express route to fetch dealer by a particular id
+// fetchDealer/:id
 app.get('/fetchDealer/:id', async (req, res) => {
-//Write your code here
+    try {
+        const id = req.params.id;
+        const dealer = await Dealer.findById(id);
+        if (dealer) {
+            res.json({ status: 200, dealer: dealer });
+        } else {
+            res.status(404).json({ status: 404, error: "Dealer not found" });
+        }
+    } catch (error) {
+        res.status(500).json({ status: 500, error: error.message });
+    }
 });
 
 //Express route to insert review
